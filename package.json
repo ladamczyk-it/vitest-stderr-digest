@@ -1,0 +1,79 @@
+{
+  "name": "@ladamczyk/vitest-stderr-digest",
+  "version": "0.0.0",
+  "description": "Vitest reporter that captures every stderr write during a run and writes a de-duplicated, ranked JSON digest, so test noise can be found, tracked and fixed.",
+  "keywords": [
+    "console",
+    "noise",
+    "reporter",
+    "stderr",
+    "vitest",
+    "vitest-reporter"
+  ],
+  "homepage": "https://github.com/ladamczyk-it/vitest-stderr-digest#readme",
+  "bugs": {
+    "url": "https://github.com/ladamczyk-it/vitest-stderr-digest/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+ssh://git@github.com/ladamczyk-it/vitest-stderr-digest.git"
+  },
+  "license": "MIT",
+  "author": {
+    "name": "Łukasz Adamczyk",
+    "url": "https://adamczyk.ovh/"
+  },
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./lib/index.d.ts",
+      "import": "./lib/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "main": "./lib/index.js",
+  "types": "./lib/index.d.ts",
+  "files": [
+    "lib"
+  ],
+  "scripts": {
+    "build": "rimraf ./lib && tsc -p tsconfig.build.json",
+    "husky:pre-push": "run-s qoq:check test build",
+    "prepare": "husky",
+    "publish:full": "run-s husky:pre-push publish:release",
+    "publish:release": "npx --package semantic-release --package @semantic-release/changelog --package @semantic-release/git -y semantic-release",
+    "qoq:check": "qoq --check",
+    "qoq:fix": "qoq --fix",
+    "sort:packages:json": "npx -y sort-package-json 'package.json'",
+    "test": "vitest run",
+    "test:coverage": "npm run test -- --coverage"
+  },
+  "devDependencies": {
+    "@commitlint/cli": "21.3.0",
+    "@commitlint/config-conventional": "21.3.0",
+    "@ladamczyk/qoq-cli": "7.6.0",
+    "@ladamczyk/qoq-eslint-v9-ts": "7.6.0",
+    "@ladamczyk/qoq-eslint-v9-ts-vitest": "7.6.0",
+    "@ladamczyk/qoq-jscpd": "7.6.0",
+    "@ladamczyk/qoq-knip": "7.6.0",
+    "@ladamczyk/qoq-prettier-with-json-sort": "7.6.0",
+    "@types/node": "^22",
+    "@vitest/coverage-v8": "5.1.2",
+    "dotenv": "18.0.10",
+    "husky": "9.1.7",
+    "npm-run-all2": "9.1.0",
+    "rimraf": "6.1.4",
+    "typescript": "6.0.3",
+    "vitest": "5.1.2"
+  },
+  "peerDependencies": {
+    "vitest": "^4 || ^5"
+  },
+  "engines": {
+    "node": "^22.22.2 || ^24.15.0 || >=26.0.0",
+    "npm": ">= 10"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}
