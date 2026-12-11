@@ -1,6 +1,6 @@
 {
   "name": "@ladamczyk/vitest-stderr-digest",
-  "version": "0.0.0",
+  "version": "1.0.0",
   "description": "Vitest reporter that captures every stderr write during a run and writes a de-duplicated, ranked JSON digest, so test noise can be found, tracked and fixed.",
   "keywords": [
     "console",
