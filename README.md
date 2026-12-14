@@ -4,21 +4,24 @@
 [![CI](https://github.com/ladamczyk-it/vitest-stderr-digest/actions/workflows/main.yml/badge.svg)](https://github.com/ladamczyk-it/vitest-stderr-digest/actions/workflows/main.yml)
 [![license](https://img.shields.io/npm/l/@ladamczyk/vitest-stderr-digest)](./LICENSE)
 
-A [Vitest](https://vitest.dev) reporter that turns stderr noise into a ranked, de-duplicated JSON digest you can act on.
+A zero-stdout [Vitest](https://vitest.dev) reporter that makes test `stderr` AI-readable — compressing noisy, repetitive warnings into one ranked, de-duplicated JSON digest for coding agents and CI.
 
 ## Why
 
-A green test run can still print thousands of lines to stderr: `act()` warnings, deprecation notices, prop-type
-errors, stray `console.error` calls. Scrolled past in a terminal, it is impossible to tell which warning matters, how
-often it fires or which test files cause it, so nobody fixes it and the noise keeps growing.
+A green test run can still dump thousands of lines to `stderr`: React `act()` warnings, deprecation notices, prop-type errors, stray `console.error` calls inside caught paths. Humans scroll past that wall of text. **AI coding agents cannot:**
 
-This reporter collects every stderr message in a run and writes **one JSON file** with:
+- **Context-window burn:** repeating a 30-line component stack 80 times floods the agent's context window with tens of thousands of redundant tokens and triggers early compaction.
+- **Truncation blindness:** agent harnesses cap long terminal output to head + tail, hiding new warnings introduced by the current diff right in the truncated middle.
+- **No prioritization:** interleaved logs with ANSI codes, absolute paths and dynamic numbers force an agent to burn turns writing throwaway scripts just to see which warning fires most or which file emitted it.
+- **The `--silent` trap:** muting `stderr` saves tokens at the cost of blinding the agent to real defects (`act()` flakes, swallowed exceptions, upcoming breaking deprecations).
 
-- each distinct message, **once**, with its first occurrence kept in full (stack and all);
-- **how many times** it was printed, with the list sorted worst first;
-- **which test files** printed it.
+`@ladamczyk/vitest-stderr-digest` solves this with **lossless compression of repeated diagnostics**. It captures every `stderr` write during a run, prints nothing to the terminal, and writes **one structured JSON file** with:
 
-That gives a person, a CI check or an AI agent a to-do list: fix the top entry, re-run, and see the count drop.
+- each distinct message **once**, with its first occurrence kept verbatim (full stack trace intact);
+- **how many times** it fired, ranked worst-first so the agent fixes the biggest offender first;
+- **which test files** produced it, ready to open and resolve.
+
+Point your coding agent (Claude Code, Codex, Antigravity or a CI triage bot) at one compact file instead of raw terminal logs, then re-run and watch the counts drop.
 
 ## Install
 
@@ -30,7 +33,7 @@ It needs `vitest` 4 or 5 and Node 22.22+, 24.15+ or 26+. The package is ESM only
 
 ## Usage
 
-Add it **next to** your usual reporter. It writes a file and prints nothing.
+Add it **next to** your usual reporter. It writes a file and emits nothing to stdout or stderr, keeping agent and CI terminal output clean.
 
 ```js
 // vitest.config.js
@@ -107,18 +110,22 @@ reporters: ['default', new StderrDigestReporter({ outputFile: 'reports/stderr.js
 | `entries[].files`       | test files (relative to the Vitest root) that produced it, sorted                               |
 | `entries[].message`     | the first occurrence, verbatim except that ANSI colours and surrounding whitespace are stripped |
 
-TypeScript users can import the shape: `import type { IStderrDigest } from '@ladamczyk/vitest-stderr-digest'`.
+TypeScript consumers can import the shape directly: `import type { IStderrDigest } from '@ladamczyk/vitest-stderr-digest'`.
 
 ### How grouping works
 
-Two messages fall into one group when they are the same after normalising:
+Two messages fall into one group when they match after `normalize()` strips dynamic noise:
 
 - absolute paths (`/home/ci/app/src/a.js`) become `<path>`;
 - hex ids (`0xdeadbeef`) and numbers (`12ms`, `line 42`) become `#`.
 
-So `Warning: item 1 failed at /home/ci/x.js` and `Warning: item 22 failed at /tmp/y.js` count as one warning.
+Normalization applies **only to the grouping key**. The stored `entries[].message` remains verbatim so an agent gets the exact first stack trace to debug. So `Warning: item 1 failed at /home/ci/x.js` and `Warning: item 22 failed at /tmp/y.js` collapse into one `count: 2` entry without losing the original detail.
 
 ## Recipes
+
+**Give your AI agent structured stderr context:** point `CLAUDE.md` / `AGENTS.md` or your prompt directly at the digest:
+
+> Run `vitest run`, then inspect `.vitest/stderr-digest/report.json`. Fix the highest-`count` entries across the listed `files` and re-run until `totals.writes` drops to zero (or explain any intentional stderr in the test).
 
 **Fail CI when noise grows** (with [`jq`](https://jqlang.org)):
 
@@ -133,11 +140,7 @@ test "$(jq '.totals.writes' .vitest/stderr-digest/report.json)" -le 50 || { echo
 jq -r '.entries[:5][] | "\(.count)× \(.files | join(", "))\n  \(.message | split("\n")[0])"' .vitest/stderr-digest/report.json
 ```
 
-**Hand it to an AI agent:** point your coding agent at the file ("fix the top entry in
-`.vitest/stderr-digest/report.json`, then re-run the tests"). The file has the full first message and the files that
-print it, so the agent does not have to scroll through test logs.
-
-**Watch mode:** each re-run replaces the digest, so the file always describes the latest run.
+**Watch mode:** each re-run replaces the digest, so the file always reflects the latest run.
 
 ## What it captures and what it misses
 
@@ -149,22 +152,6 @@ print it, so the agent does not have to scroll through test logs.
   show up as one entry with both lines.
 - Writes that Vitest cannot attach to a test file are listed under `"unknown"`.
 - If `onConsoleLog` returns `false` for a message, or `silent` is on, Vitest drops the message before reporters see it.
-
-## Development
-
-> **Note:** this project was "vibe coded", designed and implemented with
-> [Claude Code](https://claude.com/claude-code), Anthropic's agentic CLI.
-
-```bash
-npm test               # vitest run (unit + an end-to-end run on fixtures/noisy)
-npm run qoq:check      # quality gate: ESLint + Prettier + knip + jscpd
-npm run qoq:fix        # auto-fix what the gate can
-npm run build          # src/ → lib/
-```
-
-The `pre-push` hook runs the gate, the tests and the build. Commits follow
-[Conventional Commits](https://www.conventionalcommits.org), which semantic-release uses to cut versions
-(`npm run publish:full`).
 
 ## Author
 
