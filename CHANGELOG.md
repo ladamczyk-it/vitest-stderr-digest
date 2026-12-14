@@ -1,3 +1,10 @@
+## [1.0.1](https://github.com/ladamczyk-it/vitest-stderr-digest/compare/v1.0.0...v1.0.1) (2026-12-14)
+
+
+### Bug Fixes
+
+* frame package metadata around AI stderr consumption ([7a6f95d](https://github.com/ladamczyk-it/vitest-stderr-digest/commit/7a6f95dd73d309d5b862e0d5582b7a7dadba2252))
+
 # 1.0.0 (2026-12-11)
 
 
