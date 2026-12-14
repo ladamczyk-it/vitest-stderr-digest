@@ -1,8 +1,10 @@
 {
   "name": "@ladamczyk/vitest-stderr-digest",
   "version": "1.0.0",
-  "description": "Vitest reporter that turns stderr noise into a ranked, de-duplicated JSON digest: each warning once, how often it fires, and which test files print it.",
+  "description": "Vitest reporter that makes test stderr AI-readable: turns noisy warnings into a ranked, de-duplicated JSON digest with full first occurrences, counts, and emitting files.",
   "keywords": [
+    "ai",
+    "coding-agent",
     "console",
     "noise",
     "reporter",
