@@ -1,8 +1,14 @@
 # vitest-stderr-digest
 
-[![npm](https://img.shields.io/npm/v/@ladamczyk/vitest-stderr-digest)](https://www.npmjs.com/package/@ladamczyk/vitest-stderr-digest)
-[![CI](https://github.com/ladamczyk-it/vitest-stderr-digest/actions/workflows/main.yml/badge.svg)](https://github.com/ladamczyk-it/vitest-stderr-digest/actions/workflows/main.yml)
-[![license](https://img.shields.io/npm/l/@ladamczyk/vitest-stderr-digest)](./LICENSE)
+![GitHub Actions Workflow Status](https://img.shields.io/github/actions/workflow/status/ladamczyk-it/vitest-stderr-digest/main.yml?logo=github&style=for-the-badge)
+![NPM Downloads](https://img.shields.io/npm/dm/%40ladamczyk%2Fvitest-stderr-digest?logo=npm&style=for-the-badge)
+
+![NPM Version](https://img.shields.io/npm/v/%40ladamczyk%2Fvitest-stderr-digest?label=NPM%20version)
+![NPM Unpacked Size](https://img.shields.io/npm/unpacked-size/%40ladamczyk%2Fvitest-stderr-digest?label=Size)
+![NPM License](https://img.shields.io/npm/l/%40ladamczyk%2Fvitest-stderr-digest?label=License&color=blue)
+
+[![Homepage](https://img.shields.io/github/package-json/homepage/ladamczyk-it/vitest-stderr-digest?label=Homepage&color=orange&style=plastic)](https://github.com/ladamczyk-it/vitest-stderr-digest#readme)
+[![Author](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fladamczyk-it%2Fvitest-stderr-digest%2Frefs%2Fheads%2Fmain%2Fpackage.json&query=%24.author.name&label=Author&color=orange&style=plastic)](https://adamczyk.ovh/)
 
 A zero-stdout [Vitest](https://vitest.dev) reporter that makes test `stderr` AI-readable — compressing noisy, repetitive warnings into one ranked, de-duplicated JSON digest for coding agents and CI.
 
@@ -152,10 +158,6 @@ jq -r '.entries[:5][] | "\(.count)× \(.files | join(", "))\n  \(.message | spli
   show up as one entry with both lines.
 - Writes that Vitest cannot attach to a test file are listed under `"unknown"`.
 - If `onConsoleLog` returns `false` for a message, or `silent` is on, Vitest drops the message before reporters see it.
-
-## Author
-
-**Łukasz Adamczyk**: [adamczyk.ovh](https://adamczyk.ovh/)
 
 ## License
 
