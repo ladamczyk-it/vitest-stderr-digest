@@ -1,8 +1,0 @@
-"@ladamczyk/qoq-prettier"
-.vscode
-lib
-coverage
-tsconfig.json
-CHANGELOG.md
-.vitest
-fixtures

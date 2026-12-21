@@ -26,6 +26,9 @@ export interface IStderrDigest {
 const OUTPUT_KEY = 'stderr-digest';
 /** Vitest asks custom reporters to keep artifacts in their own folder under `<root>/.vitest`. */
 const DEFAULT_OUTPUT = `.vitest/${OUTPUT_KEY}/report.json`;
+/**
+ * @todo Stripping ANSI SGR escape sequences requires matching ESC (U+001B).
+ */
 // eslint-disable-next-line no-control-regex
 const ANSI = /\u001B\[[0-9;]*m/g;
 
