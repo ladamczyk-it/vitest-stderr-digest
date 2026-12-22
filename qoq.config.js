@@ -1,3 +1,9 @@
+import { getNoRestrictedImportsPaths } from '@ladamczyk/qoq-oxlint-js';
+
+const rules = {
+  'eslint/no-restricted-imports': ['warn', { paths: getNoRestrictedImportsPaths() }],
+};
+
 export default {
   stats: true,
   justifyDisable: { severity: 'error' },
@@ -11,9 +17,8 @@ export default {
   lint: {
     engine: 'oxlint',
     configs: [
-      { template: 'qoq-oxlint-js', files: ['src/**/*.ts'] },
-      { template: 'qoq-oxlint-ts', files: ['src/**/*.ts'] },
-      { template: 'qoq-oxlint-vitest', files: ['src/**/*.test.ts'] },
+      { template: 'qoq-oxlint-ts', files: ['src/**/*.ts'], ignores: ['src/**/*.test.ts'], rules },
+      { template: 'qoq-oxlint-ts-vitest', files: ['src/**/*.test.ts'], rules },
     ],
   },
 };
